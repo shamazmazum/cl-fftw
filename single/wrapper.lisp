@@ -69,6 +69,7 @@ leaves @c(body)."
   `(%with-fft-plan
     ,dimensions ,sign
     (lambda (,plan)
+      (declare (type fft-plan ,plan))
       ,@body)))
 
 (defun fft (plan array)
@@ -144,6 +145,7 @@ it is destroyed when control leaves @c(body)."
   `(%with-rfft-plan
     ,dimensions
     (lambda (,plan)
+      (declare (type rfft-plan ,plan))
       ,@body)))
 
 (defun rfft (plan array)
@@ -219,6 +221,7 @@ it is destroyed when control leaves @c(body)."
   `(%with-irfft-plan
     ,dimensions
     (lambda (,plan)
+      (declare (type irfft-plan ,plan))
       ,@body)))
 
 (defun irfft (plan array)
