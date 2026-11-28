@@ -10,7 +10,7 @@
            #:make-array-type
            #:rfft-dimensions-for-type
            #:irfft-dimensions-for-type
-           #:type-deriver/with-plan
+           #:with-plan-type-deriver
            #:with-pointers-to-vector-data
            #:def-copier-to-foreign
            #:def-copier-from-foreign))

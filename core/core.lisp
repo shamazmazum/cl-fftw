@@ -96,8 +96,9 @@
        :from-end t
        :initial-value nil)))
 
-(declaim (inline type-deriver/with-plan))
-(defun type-deriver/with-plan (f)
-  (let ((type (sb-c::lvar-fun-type f t t)))
-    (when (sb-kernel:fun-type-p type)
-      (sb-kernel:fun-type-returns type))))
+(defun with-plan-type-deriver (call)
+  (let ((lvar (car (last (sb-c::combination-args call)))))
+    (when lvar
+      (let ((type (sb-c::lvar-fun-type lvar t t)))
+        (when (sb-kernel:fun-type-p type)
+          (sb-kernel:fun-type-returns type))))))

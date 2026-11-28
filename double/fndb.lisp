@@ -23,7 +23,8 @@
 
 (sb-c:defknown %with-fft-plan (list (member -1 +1) (function (fft-plan) *)) *
     (sb-c:call)
-  :overwrite-fndb-silently t)
+  :overwrite-fndb-silently t
+  :derive-type #'core:with-plan-type-deriver)
 
 (sb-c:defknown fft (fft-plan (simple-array (complex double-float)))
     (simple-array (complex double-float))
@@ -32,7 +33,8 @@
 
 (sb-c:defknown %with-rfft-plan (list (function (rfft-plan) *)) *
     (sb-c:call)
-  :overwrite-fndb-silently t)
+  :overwrite-fndb-silently t
+  :derive-type #'core:with-plan-type-deriver)
 
 (sb-c:defknown rfft (rfft-plan (simple-array double-float))
     (simple-array (complex double-float))
@@ -41,7 +43,8 @@
 
 (sb-c:defknown %with-irfft-plan (list (function (irfft-plan) *)) *
     (sb-c:call)
-  :overwrite-fndb-silently t)
+  :overwrite-fndb-silently t
+  :derive-type #'core:with-plan-type-deriver)
 
 (sb-c:defknown irfft (irfft-plan (simple-array (complex double-float)))
     (simple-array double-float)
