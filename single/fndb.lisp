@@ -21,6 +21,12 @@
   (src  (simple-array (complex single-float) (*)))
   (dst  (simple-array          single-float  (*))))
 
+(sera:defconstructor r2r-plan "R2R plan handle"
+  (obj  t)
+  (dims list)
+  (src  (simple-array single-float (*)))
+  (dst  (simple-array single-float (*))))
+
 (sb-c:defknown %with-fft-plan (list (member -1 +1) (function (fft-plan) *)) *
     (sb-c:call)
   :overwrite-fndb-silently t
@@ -50,3 +56,19 @@
     (simple-array single-float)
     (sb-c:any)
   :overwrite-fndb-silently t)
+
+(deftype r2r-type ()
+  `(or list
+       (member :redft00 :redft01 :redft10 :redft11
+               :rodft00 :rodft01 :rodft10 :rodft11)))
+
+(sb-c:defknown %with-r2r-plan (list r2r-type (function (r2r-plan) *)) *
+    (sb-c:call)
+  :overwrite-fndb-silently t
+  :derive-type #'core:with-plan-type-deriver)
+
+(sb-c:defknown r2r (r2r-plan (simple-array single-float))
+    (simple-array single-float)
+    (sb-c:any)
+  :overwrite-fndb-silently t
+  :derive-type #'sb-c::result-type-last-arg)

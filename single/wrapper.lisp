@@ -247,3 +247,117 @@ dimensions."
 version of IRFFT without previously created plan."
   (with-irfft-plan (plan dimensions)
     (irfft plan array)))
+
+;; R2R FFT
+
+(defconstant +redft00+ 3)
+(defconstant +redft01+ 4)
+(defconstant +redft10+ 5)
+(defconstant +redft11+ 6)
+(defconstant +rodft00+ 7)
+(defconstant +rodft01+ 8)
+(defconstant +rodft10+ 9)
+(defconstant +rodft11+ 10)
+
+(sera:-> r2r-code ((and r2r-type (not list)))
+         (values unsigned-byte &optional))
+(defun r2r-code (type)
+  (declare (optimize (speed 3)))
+  (case type
+    (:redft00 +redft00+)
+    (:redft01 +redft01+)
+    (:redft10 +redft10+)
+    (:redft11 +redft11+)
+    (:rodft00 +rodft00+)
+    (:rodft01 +rodft01+)
+    (:rodft10 +rodft10+)
+    (:rodft11 +rodft11+)))
+
+(sera:-> r2r-codes (list r2r-type)
+         (values list &optional))
+(defun r2r-codes (dims type)
+  (declare (optimize (speed 3)))
+  (if (atom type)
+      (let ((code (r2r-code type)))
+        (loop for _ in dims collect code))
+      (labels ((%go (dims types)
+                 (cond
+                   ((and (null dims)
+                         (null types))
+                    nil)
+                   ((and dims types)
+                    (cons (r2r-code (car types))
+                          (%go (cdr dims) (cdr types))))
+                   (t
+                    (error 'core:fftw-error
+                           :message "R2R types list of the wrong length")))))
+        (%go dims type))))
+
+(defcfun ("fftwf_plan_r2r" %%plan-r2r) :pointer
+  (rank  :int)
+  (dims  (:pointer :int))
+  (in    (:pointer :float))
+  (out   (:pointer :float))
+  (kind  (:pointer :int))
+  (flags :uint))
+
+(sera:-> %plan-r2r (list list t t)
+         (values t &optional))
+(defun %plan-r2r (dimensions codes inptr outptr)
+  (declare (optimize (speed 3)))
+  (let ((rank (length dimensions)))
+    (with-foreign-objects ((dimptr  :int rank)
+                           (kindptr :int rank))
+      (core:fill-dim-array dimptr  rank dimensions)
+      (core:fill-dim-array kindptr rank codes)
+      (let ((plan (%%plan-r2r rank dimptr inptr outptr kindptr core:+fftw-estimate+)))
+        (when (null-pointer-p plan)
+          (error 'core:fftw-error :message "Cannot create R2R plan"))
+        plan))))
+
+(sera:-> %destroy-r2r-plan (r2r-plan)
+         (values &optional))
+(defun %destroy-r2r-plan (plan)
+  (declare (optimize (speed 3)))
+  (%%destroy-plan
+   (r2r-plan-obj plan))
+  (values))
+
+(defun %with-r2r-plan (dimensions type f)
+  (declare (optimize (speed 3)))
+  (let* ((size   (reduce #'* dimensions))
+         (input  (make-array size :element-type 'single-float))
+         (output (make-array size :element-type 'single-float))
+         (codes  (r2r-codes dimensions type)))
+    (declare (type integer size))
+    (core:with-pointers-to-vector-data ((inptr input)
+                                        (outptr output))
+      (let ((plan (r2r-plan (%plan-r2r dimensions codes inptr outptr)
+                            dimensions input output)))
+        (unwind-protect
+             (funcall f plan)
+          (%destroy-r2r-plan plan))))))
+
+(defmacro with-r2r-plan ((plan type dimensions) &body body)
+  "Create an R2R plan (which includes type I-IV sine and cosine
+transforms) and make sure it is destroyed when control leaves
+@c(body)."
+  `(%with-r2r-plan
+    ,dimensions ,type
+    (lambda (,plan)
+      (declare (type r2r-plan ,plan))
+      ,@body)))
+
+(defun r2r (plan array)
+  "Perform R2R transform. @c(array)'s dimensions must be compatible
+with @c(plan)'s dimensions."
+  (declare (optimize (speed 3)))
+  (unless (equalp (array-dimensions array)
+                  (r2r-plan-dims plan))
+    (error 'core:fftw-error :message "Array and plan have different dimensions"))
+  (let ((result (make-array (r2r-plan-dims plan)
+                            :element-type 'single-float)))
+    (copy-to-foreign array (r2r-plan-src plan))
+    (%execute (r2r-plan-obj plan))
+    (copy-from-foreign (r2r-plan-dst plan) result)
+    result))
