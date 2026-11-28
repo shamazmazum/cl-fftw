@@ -3,7 +3,11 @@
   (:export #:+forward+
            #:+backward+
            #:fftw-error
+           #:r2r-type
+           #:r2r-inverse-type
+           #:r2r-scaling
            ;; Utility stuff
+           #:r2r-codes
            #:+fftw-estimate+
            #:fill-dim-array
            #:rfft-dimensions

@@ -133,3 +133,21 @@
                 (lambda (x) (* x total))
                 (sb-ext:array-storage-vector array))
       (is-true (approx:array-approx-p array inverse)))))
+
+(test r2r/single
+  (for-all ((array (gen-array
+                    :dimensions    (gen-list :length   (gen-integer :min 1 :max 3)
+                                             :elements (gen-integer :min 2 :max 100))
+                    :element-type 'single-float
+                    :elements      (gen-float :bound 1d0 :type 'single-float)))
+            (type  (gen-one-element :redft00 :redft01 :redft10 :redft11
+                                    :rodft00 :rodft01 :rodft10 :rodft11)))
+    (let* ((forward (cl-fftw/single:%r2r array type))
+           (inverse (cl-fftw/single:%r2r forward (cl-fftw/core:r2r-inverse-type type)))
+           (scale (reduce #'* (array-dimensions array)
+                          :key (lambda (dim)
+                                 (cl-fftw/core:r2r-scaling dim type)))))
+      (map-into (sb-ext:array-storage-vector array)
+                (lambda (x) (* x scale))
+                (sb-ext:array-storage-vector array))
+      (is-true (approx:array-approx-p array inverse)))))

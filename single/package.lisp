@@ -13,4 +13,6 @@
            #:irfft #:%irfft
            #:r2r-plan
            #:with-r2r-plan
-           #:r2r #:%r2r))
+           #:r2r #:%r2r
+           #:r2r-inverse-type
+           #:r2r-scaling))

@@ -8,7 +8,7 @@
   :licence "2-clause BSD"
   :pathname "core"
   :serial t
-  :depends-on (:serapeum :cffi)
+  :depends-on (:serapeum :alexandria :cffi)
   :components ((:file "package")
                (:file "core")))
 

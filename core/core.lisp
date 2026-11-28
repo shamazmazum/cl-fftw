@@ -102,3 +102,80 @@
       (let ((type (sb-c::lvar-fun-type lvar t t)))
         (when (sb-kernel:fun-type-p type)
           (sb-kernel:fun-type-returns type))))))
+
+;; R2R transform
+
+(deftype r2r-type ()
+  `(or list
+       (member :redft00 :redft01 :redft10 :redft11
+               :rodft00 :rodft01 :rodft10 :rodft11)))
+
+(defconstant +redft00+ 3)
+(defconstant +redft01+ 4)
+(defconstant +redft10+ 5)
+(defconstant +redft11+ 6)
+(defconstant +rodft00+ 7)
+(defconstant +rodft01+ 8)
+(defconstant +rodft10+ 9)
+(defconstant +rodft11+ 10)
+
+(serapeum:-> r2r-code ((and r2r-type (not list)))
+             (values unsigned-byte &optional))
+(defun r2r-code (type)
+  (declare (optimize (speed 3)))
+  (case type
+    (:redft00 +redft00+)
+    (:redft01 +redft01+)
+    (:redft10 +redft10+)
+    (:redft11 +redft11+)
+    (:rodft00 +rodft00+)
+    (:rodft01 +rodft01+)
+    (:rodft10 +rodft10+)
+    (:rodft11 +rodft11+)))
+
+(serapeum:-> r2r-codes (list r2r-type)
+             (values list &optional))
+(defun r2r-codes (dims type)
+  (declare (optimize (speed 3)))
+  (if (atom type)
+      (let ((code (r2r-code type)))
+        (loop for _ in dims collect code))
+      (labels ((%go (dims types)
+                 (cond
+                   ((and (null dims)
+                         (null types))
+                    nil)
+                   ((and dims types)
+                    (cons (r2r-code (car types))
+                          (%go (cdr dims) (cdr types))))
+                   (t
+                    (error 'fftw-error
+                           :message "R2R types list of the wrong length")))))
+        (%go dims type))))
+
+(serapeum:-> r2r-inverse-type ((and r2r-type (not list)))
+             (values (and r2r-type (not list)) &optional))
+(defun r2r-inverse-type (type)
+  "Return R2R transform type which is an inverse to a specified type."
+  (declare (optimize (speed 3)))
+  (case type
+    (:redft00 :redft00)
+    (:redft01 :redft10)
+    (:redft10 :redft01)
+    (:redft11 :redft11)
+    (:rodft00 :rodft00)
+    (:rodft01 :rodft10)
+    (:rodft10 :rodft01)
+    (:rodft11 :rodft11)))
+
+(serapeum:-> r2r-scaling (alexandria:array-index (and r2r-type (not list)))
+             (values alexandria:non-negative-fixnum &optional))
+(defun r2r-scaling (dimension type)
+  "Calculate scaling coefficient for R2R forward and inverse
+transforms. To get true inverse, the result must be divided by this
+coefficient."
+  (declare (optimize (speed 3)))
+  (case type
+    (:redft00 (* 2 (1- dimension)))
+    (:rodft00 (* 2 (1+ dimension)))
+    (t        (* 2     dimension))))

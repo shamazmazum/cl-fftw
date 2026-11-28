@@ -250,49 +250,6 @@ version of IRFFT without previously created plan."
 
 ;; R2R FFT
 
-(defconstant +redft00+ 3)
-(defconstant +redft01+ 4)
-(defconstant +redft10+ 5)
-(defconstant +redft11+ 6)
-(defconstant +rodft00+ 7)
-(defconstant +rodft01+ 8)
-(defconstant +rodft10+ 9)
-(defconstant +rodft11+ 10)
-
-(sera:-> r2r-code ((and r2r-type (not list)))
-         (values unsigned-byte &optional))
-(defun r2r-code (type)
-  (declare (optimize (speed 3)))
-  (case type
-    (:redft00 +redft00+)
-    (:redft01 +redft01+)
-    (:redft10 +redft10+)
-    (:redft11 +redft11+)
-    (:rodft00 +rodft00+)
-    (:rodft01 +rodft01+)
-    (:rodft10 +rodft10+)
-    (:rodft11 +rodft11+)))
-
-(sera:-> r2r-codes (list r2r-type)
-         (values list &optional))
-(defun r2r-codes (dims type)
-  (declare (optimize (speed 3)))
-  (if (atom type)
-      (let ((code (r2r-code type)))
-        (loop for _ in dims collect code))
-      (labels ((%go (dims types)
-                 (cond
-                   ((and (null dims)
-                         (null types))
-                    nil)
-                   ((and dims types)
-                    (cons (r2r-code (car types))
-                          (%go (cdr dims) (cdr types))))
-                   (t
-                    (error 'core:fftw-error
-                           :message "R2R types list of the wrong length")))))
-        (%go dims type))))
-
 (defcfun ("fftwf_plan_r2r" %%plan-r2r) :pointer
   (rank  :int)
   (dims  (:pointer :int))
@@ -328,7 +285,7 @@ version of IRFFT without previously created plan."
   (let* ((size   (reduce #'* dimensions))
          (input  (make-array size :element-type 'single-float))
          (output (make-array size :element-type 'single-float))
-         (codes  (r2r-codes dimensions type)))
+         (codes  (core:r2r-codes dimensions type)))
     (declare (type integer size))
     (core:with-pointers-to-vector-data ((inptr input)
                                         (outptr output))
@@ -361,3 +318,12 @@ with @c(plan)'s dimensions."
     (%execute (r2r-plan-obj plan))
     (copy-from-foreign (r2r-plan-dst plan) result)
     result))
+
+(sera:-> %r2r ((simple-array single-float) core:r2r-type)
+         (values (simple-array single-float) &optional))
+(declaim (inline %r2r))
+(defun %r2r (array type)
+  "Perform R2R (type I-IV cosine or sine) transform. This is a version
+of R2R without previously created plan."
+  (with-r2r-plan (plan type (array-dimensions array))
+    (r2r plan array)))
