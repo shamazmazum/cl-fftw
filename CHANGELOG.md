@@ -1,5 +1,9 @@
 # Changelog
 
+## Version 0.4
+
+* Improvement: Add R2R (sine and cosine type I-IV) transforms.
+
 ## Version 0.3
 
 * Incompatible change: This wrapper is now SBCL-only (if it wasn't
