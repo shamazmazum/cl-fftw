@@ -7,11 +7,14 @@
   "Designates an inverse Fourier transform")
 
 (define-condition fftw-error (error)
-  ((message :initarg :message
-            :reader  fftw-error-message))
+  ((message :initarg       :message
+            :reader        fftw-error-message
+            :documentation "Error message"))
   (:report (lambda (c s)
              (format s "FFTW error: ~a"
-                     (fftw-error-message c)))))
+                     (fftw-error-message c))))
+  (:documentation "Signalled on FFT error like passing arrays of wrong
+dimensionality."))
 
 ;; Stuff used internally by single- and double-float parts
 
@@ -106,6 +109,8 @@
 ;; R2R transform
 
 (deftype r2r-type ()
+  "Type of R2R transform. Can be :R(E/O)DFT00-11 or a list of those
+symbols to specify its own type for each dimension in an array."
   `(or list
        (member :redft00 :redft01 :redft10 :redft11
                :rodft00 :rodft01 :rodft10 :rodft11)))

@@ -306,8 +306,8 @@ transforms) and make sure it is destroyed when control leaves
       ,@body)))
 
 (defun r2r (plan array)
-  "Perform R2R transform. @c(array)'s dimensions must be compatible
-with @c(plan)'s dimensions."
+  "Perform R2R (type I-IV cosine or sine) transform. @c(array)'s and
+@c(plan)'s dimensions must be the same."
   (declare (optimize (speed 3)))
   (unless (equalp (array-dimensions array)
                   (r2r-plan-dims plan))

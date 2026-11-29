@@ -10,6 +10,7 @@
         @item(@c(fft) does a complex-to-complex transform (in both directions).)
         @item(@c(rfft) does a transform of real-valued input.)
         @item(@c(irfft) is an inverse of @c(rfft).)
+        @item(@c(r2r) for sine and cosine transforms (type I-IV).)
     @end(enum)
 
     Plans for these functions are handled with these macros:
@@ -17,6 +18,7 @@
         @item(@c(with-fft-plan) for @c(fft).)
         @item(@c(with-rfft-plan) for @c(rfft).)
         @item(@c(with-irfft-plan) for @c(irfft).)
+        @item(@c(with-r2r-plan) for @c(r2r).)
     @end(enum)
 
     There are two packages: @c(cl-fftw/double) and @c(cl-fftw/single) which have
@@ -53,10 +55,15 @@
 
 @begin(section)
     @title(API)
-    Core constants (@c(cl-fftw/core) package):
+    Common stuff for single- and double-float element types (@c(cl-fftw/core)
+    package):
     @cl:with-package[name="cl-fftw/core"](
       @cl:doc(variable +forward+)
       @cl:doc(variable +backward+)
+      @cl:doc(condition fftw-error)
+      @cl:doc(type r2r-type)
+      @cl:doc(function r2r-inverse-type)
+      @cl:doc(function r2r-scaling)
     )
 
     Management of plans. Here and below you can choose @c(cl-fftw/double) and/or
@@ -65,6 +72,7 @@
       @cl:doc(macro with-fft-plan)
       @cl:doc(macro with-rfft-plan)
       @cl:doc(macro with-irfft-plan)
+      @cl:doc(macro with-r2r-plan)
    )
 
    Basic FFT functions:
@@ -72,6 +80,7 @@
       @cl:doc(function fft)
       @cl:doc(function rfft)
       @cl:doc(function irfft)
+      @cl:doc(function r2r)
    )
 
    "Convenient" FFT functions (no plan creation required, save typing):
@@ -79,5 +88,6 @@
       @cl:doc(function %fft)
       @cl:doc(function %rfft)
       @cl:doc(function %irfft)
+      @cl:doc(function %r2r)
    )
 @end(section)
