@@ -55,8 +55,8 @@
     precision). There are two types of functions: for use with plans and
     &quot;convenient&quot; ones which are prefixed with <code>%</code> and do not require manual
     plan creation.</p><p>    This is a list of FFT functions which work with plans:
-    </p><ol><li><code>fft</code> does a complex-to-complex transform (in both directions).</li><li><code>rfft</code> does a transform of real-valued input.</li><li><code>irfft</code> is an inverse of <code>rfft</code>.</li></ol><p>    Plans for these functions are handled with these macros:
-    </p><ol><li><code>with-fft-plan</code> for <code>fft</code>.</li><li><code>with-rfft-plan</code> for <code>rfft</code>.</li><li><code>with-irfft-plan</code> for <code>irfft</code>.</li></ol><p>    There are two packages: <code>cl-fftw/double</code> and <code>cl-fftw/single</code> which have
+    </p><ol><li><code>fft</code> does a complex-to-complex transform (in both directions).</li><li><code>rfft</code> does a transform of real-valued input.</li><li><code>irfft</code> is an inverse of <code>rfft</code>.</li><li><code>r2r</code> for sine and cosine transforms (type I-IV).</li></ol><p>    Plans for these functions are handled with these macros:
+    </p><ol><li><code>with-fft-plan</code> for <code>fft</code>.</li><li><code>with-rfft-plan</code> for <code>rfft</code>.</li><li><code>with-irfft-plan</code> for <code>irfft</code>.</li><li><code>with-r2r-plan</code> for <code>r2r</code>.</li></ol><p>    There are two packages: <code>cl-fftw/double</code> and <code>cl-fftw/single</code> which have
     the same set of functions but work with different precision. Two commonly
     used constants, <code>+forward+</code> and <code>+backward+</code> which are used to specify
     the transform's direction are in <code>cl-fftw/core</code> package.</p><p>    Here is an example of 1D circular convolution with <code>cl-fftw</code>:

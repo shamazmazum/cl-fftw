@@ -51,10 +51,19 @@
     </aside>
     <main class="codex-section">
       <p>
-    Core constants (<code>cl-fftw/core</code> package):
+    Common stuff for single- and double-float element types (<code>cl-fftw/core</code>
+    package):
     
       <div class="codex-doc-node codex-variable"><code class="codex-name">+forward+</code><div class="codex-docstring">Designates a forward Fourier transform</div></div>
       <div class="codex-doc-node codex-variable"><code class="codex-name">+backward+</code><div class="codex-docstring">Designates an inverse Fourier transform</div></div>
+      <div class="codex-doc-node codex-record codex-condition"><code class="codex-name">fftw-error</code><div class="codex-docstring">Signalled on FFT error like passing arrays of wrong
+dimensionality.</div><ul class="codex-slot-list"><li class="codex-slot codex-class-slot"><code class="codex-name">message</code><div class="codex-docstring">Error message</div><div class="codex-class-struct-slot-option-node"><table class="codex-class-struct-slot-option-table"><tr class="codex-class-struct-slot-option-row"><td class="codex-class-struct-slot-option-label-cell">Allocation</td><td class="codex-class-struct-slot-option-value-cell codex-class-struct-slot-option-symbol-list-cell">instance</td></tr><tr class="codex-class-struct-slot-option-row"><td class="codex-class-struct-slot-option-label-cell">Type</td><td class="codex-class-struct-slot-option-value-cell codex-class-struct-slot-option-symbol-list-cell"><code class="codex-class-struct-slot-symbol-list">nil</code></td></tr><tr class="codex-class-struct-slot-option-row"><td class="codex-class-struct-slot-option-label-cell">Initarg</td><td class="codex-class-struct-slot-option-value-cell codex-class-struct-slot-option-symbol-list-cell"><code class="codex-class-struct-slot-symbol-list">:message</code></td></tr><tr class="codex-class-struct-slot-option-row"><td class="codex-class-struct-slot-option-label-cell">Readers</td><td class="codex-class-struct-slot-option-value-cell codex-class-struct-slot-option-symbol-list-cell"><code class="codex-class-struct-slot-symbol-list">(fftw-error-message)</code></td></tr></table></div></li></ul></div>
+      <div class="codex-doc-node codex-type"><code class="codex-name">r2r-type</code><code class="codex-type-def">(nil (sb-int:quasiquote (or list (member :redft00 :redft01 :redft10 :redft11 :rodft00 :rodft01 :rodft10 :rodft11))))</code><div class="codex-docstring">Type of R2R transform. Can be :R(E/O)DFT00-11 or a list of those
+symbols to specify its own type for each dimension in an array.</div></div>
+      <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">r2r-inverse-type</code><code class="codex-lambda-list">(type)</code><div class="codex-docstring">Return R2R transform type which is an inverse to a specified type.</div></div>
+      <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">r2r-scaling</code><code class="codex-lambda-list">(dimension type)</code><div class="codex-docstring">Calculate scaling coefficient for R2R forward and inverse
+transforms. To get true inverse, the result must be divided by this
+coefficient.</div></div>
     </p><p>    Management of plans. Here and below you can choose <code>cl-fftw/double</code> and/or
     <code>cl-fftw/single</code> package:
     
@@ -64,6 +73,9 @@ leaves <code>body</code>.</div></div>
 it is destroyed when control leaves <code>body</code>.</div></div>
       <div class="codex-doc-node codex-operator codex-macro"><code class="codex-name">with-irfft-plan</code><code class="codex-lambda-list">((plan dimensions) &amp;body body)</code><div class="codex-docstring">Create an IRFFT (real-valued input inverse FFT) plan and make sure
 it is destroyed when control leaves <code>body</code>.</div></div>
+      <div class="codex-doc-node codex-operator codex-macro"><code class="codex-name">with-r2r-plan</code><code class="codex-lambda-list">((plan type dimensions) &amp;body body)</code><div class="codex-docstring">Create an R2R plan (which includes type I-IV sine and cosine
+transforms) and make sure it is destroyed when control leaves
+<code>body</code>.</div></div>
    </p><p>   Basic FFT functions:
    
       <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">fft</code><code class="codex-lambda-list">(plan array)</code><div class="codex-docstring">Perform FFT transform. <code>array</code>'s and <code>plan</code>'s dimensions must
@@ -73,6 +85,8 @@ and <code>plan</code>'s dimensions must be the same.</div></div>
       <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">irfft</code><code class="codex-lambda-list">(plan array)</code><div class="codex-docstring">Perform IRFFT (real-valued input inverse FFT)
 transform. <code>array</code>'s dimensions must be compatible with <code>plan</code>'s
 dimensions.</div></div>
+      <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">r2r</code><code class="codex-lambda-list">(plan array)</code><div class="codex-docstring">Perform R2R (type I-IV cosine or sine) transform. <code>array</code>'s and
+<code>plan</code>'s dimensions must be the same.</div></div>
    </p><p>   &quot;Convenient&quot; FFT functions (no plan creation required, save typing):
    
       <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">%fft</code><code class="codex-lambda-list">(array sign)</code><div class="codex-docstring">Perform FFT transform. This is a version of FFT without previously
@@ -81,6 +95,8 @@ created plan.</div></div>
 version of RFFT without previously created plan.</div></div>
       <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">%irfft</code><code class="codex-lambda-list">(array dimensions)</code><div class="codex-docstring">Perform IRFFT (real-valued input inverse FFT) transform. This is a
 version of IRFFT without previously created plan.</div></div>
+      <div class="codex-doc-node codex-operator codex-function"><code class="codex-name">%r2r</code><code class="codex-lambda-list">(array type)</code><div class="codex-docstring">Perform R2R (type I-IV cosine or sine) transform. This is a version
+of R2R without previously created plan.</div></div>
    
 </p>
     </main>
