@@ -35,7 +35,8 @@
 (sb-c:defknown fft (fft-plan (simple-array (complex double-float)))
     (simple-array (complex double-float))
     (sb-c:any)
-  :overwrite-fndb-silently t)
+  :overwrite-fndb-silently t
+  :derive-type #'sb-c::result-type-last-arg)
 
 (sb-c:defknown %with-rfft-plan (list (function (rfft-plan) *)) *
     (sb-c:call)
