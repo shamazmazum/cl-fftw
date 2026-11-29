@@ -244,3 +244,83 @@ dimensions."
 version of IRFFT without previously created plan."
   (with-irfft-plan (plan dimensions)
     (irfft plan array)))
+
+;; R2R FFT
+
+(defcfun ("fftw_plan_r2r" %%plan-r2r) :pointer
+  (rank  :int)
+  (dims  (:pointer :int))
+  (in    (:pointer :float))
+  (out   (:pointer :float))
+  (kind  (:pointer :int))
+  (flags :uint))
+
+(sera:-> %plan-r2r (list list t t)
+         (values t &optional))
+(defun %plan-r2r (dimensions codes inptr outptr)
+  (declare (optimize (speed 3)))
+  (let ((rank (length dimensions)))
+    (with-foreign-objects ((dimptr  :int rank)
+                           (kindptr :int rank))
+      (core:fill-dim-array dimptr  rank dimensions)
+      (core:fill-dim-array kindptr rank codes)
+      (let ((plan (%%plan-r2r rank dimptr inptr outptr kindptr core:+fftw-estimate+)))
+        (when (null-pointer-p plan)
+          (error 'core:fftw-error :message "Cannot create R2R plan"))
+        plan))))
+
+(sera:-> %destroy-r2r-plan (r2r-plan)
+         (values &optional))
+(defun %destroy-r2r-plan (plan)
+  (declare (optimize (speed 3)))
+  (%%destroy-plan
+   (r2r-plan-obj plan))
+  (values))
+
+(defun %with-r2r-plan (dimensions type f)
+  (declare (optimize (speed 3)))
+  (let* ((size   (reduce #'* dimensions))
+         (input  (make-array size :element-type 'double-float))
+         (output (make-array size :element-type 'double-float))
+         (codes  (core:r2r-codes dimensions type)))
+    (declare (type integer size))
+    (core:with-pointers-to-vector-data ((inptr input)
+                                        (outptr output))
+      (let ((plan (r2r-plan (%plan-r2r dimensions codes inptr outptr)
+                            dimensions input output)))
+        (unwind-protect
+             (funcall f plan)
+          (%destroy-r2r-plan plan))))))
+
+(defmacro with-r2r-plan ((plan type dimensions) &body body)
+  "Create an R2R plan (which includes type I-IV sine and cosine
+transforms) and make sure it is destroyed when control leaves
+@c(body)."
+  `(%with-r2r-plan
+    ,dimensions ,type
+    (lambda (,plan)
+      (declare (type r2r-plan ,plan))
+      ,@body)))
+
+(defun r2r (plan array)
+  "Perform R2R transform. @c(array)'s dimensions must be compatible
+with @c(plan)'s dimensions."
+  (declare (optimize (speed 3)))
+  (unless (equalp (array-dimensions array)
+                  (r2r-plan-dims plan))
+    (error 'core:fftw-error :message "Array and plan have different dimensions"))
+  (let ((result (make-array (r2r-plan-dims plan)
+                            :element-type 'double-float)))
+    (copy-to-foreign array (r2r-plan-src plan))
+    (%execute (r2r-plan-obj plan))
+    (copy-from-foreign (r2r-plan-dst plan) result)
+    result))
+
+(sera:-> %r2r ((simple-array double-float) core:r2r-type)
+         (values (simple-array double-float) &optional))
+(declaim (inline %r2r))
+(defun %r2r (array type)
+  "Perform R2R (type I-IV cosine or sine) transform. This is a version
+of R2R without previously created plan."
+  (with-r2r-plan (plan type (array-dimensions array))
+    (r2r plan array)))
