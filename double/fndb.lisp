@@ -27,7 +27,7 @@
   (src  (simple-array double-float (*)))
   (dst  (simple-array double-float (*))))
 
-(sb-c:defknown %with-fft-plan (list (member -1 +1) (function (fft-plan) *)) *
+(sb-c:defknown %with-fft-plan (list (member -1 +1) function (function (fft-plan) *)) *
     (sb-c:call)
   :overwrite-fndb-silently t
   :derive-type #'core:with-plan-type-deriver)
@@ -38,7 +38,7 @@
   :overwrite-fndb-silently t
   :derive-type #'sb-c::result-type-last-arg)
 
-(sb-c:defknown %with-rfft-plan (list (function (rfft-plan) *)) *
+(sb-c:defknown %with-rfft-plan (list function (function (rfft-plan) *)) *
     (sb-c:call)
   :overwrite-fndb-silently t
   :derive-type #'core:with-plan-type-deriver)
@@ -48,7 +48,7 @@
     (sb-c:any)
   :overwrite-fndb-silently t)
 
-(sb-c:defknown %with-irfft-plan (list (function (irfft-plan) *)) *
+(sb-c:defknown %with-irfft-plan (list function (function (irfft-plan) *)) *
     (sb-c:call)
   :overwrite-fndb-silently t
   :derive-type #'core:with-plan-type-deriver)
@@ -58,7 +58,7 @@
     (sb-c:any)
   :overwrite-fndb-silently t)
 
-(sb-c:defknown %with-r2r-plan (list core:r2r-type (function (r2r-plan) *)) *
+(sb-c:defknown %with-r2r-plan (list core:r2r-type function (function (r2r-plan) *)) *
     (sb-c:call)
   :overwrite-fndb-silently t
   :derive-type #'core:with-plan-type-deriver)

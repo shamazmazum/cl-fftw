@@ -29,27 +29,31 @@
 (defcfun ("fftw_execute" %execute) :void
   (plan :pointer))
 
-(sera:-> %plan-fft (list (member -1 +1) t t)
+(sera:-> %plan-fft (function list (member -1 +1) t t)
          (values t &optional))
-(defun %plan-fft (dimensions sign inptr outptr)
+(defun %plan-fft (ctx dimensions sign inptr outptr)
   (declare (optimize (speed 3)))
   (let ((rank (length dimensions)))
     (with-foreign-object (dimptr :int rank)
       (core:fill-dim-array dimptr rank dimensions)
-      (let ((plan (%%plan-fft rank dimptr inptr outptr sign core:+fftw-estimate+)))
+      (let ((plan (funcall
+                   ctx (lambda ()
+                         (%%plan-fft rank dimptr inptr outptr sign core:+fftw-estimate+)))))
         (when (null-pointer-p plan)
           (error 'core:fftw-error :message "Cannot create FFT plan"))
         plan))))
 
-(sera:-> %destroy-fft-plan (fft-plan)
+(sera:-> %destroy-fft-plan (function fft-plan)
          (values &optional))
-(defun %destroy-fft-plan (plan)
+(defun %destroy-fft-plan (ctx plan)
   (declare (optimize (speed 3)))
-  (%%destroy-plan
-   (fft-plan-obj plan))
+  (funcall
+   ctx (lambda ()
+         (%%destroy-plan
+          (fft-plan-obj plan))))
   (values))
 
-(defun %with-fft-plan (dimensions sign f)
+(defun %with-fft-plan (dimensions sign ctx f)
   (declare (optimize (speed 3)))
   (let* ((size (reduce #'* dimensions))
          (input  (make-array size :element-type '(complex double-float)))
@@ -57,17 +61,17 @@
     (declare (type integer size))
     (core:with-pointers-to-vector-data ((inptr input)
                                         (outptr output))
-      (let ((plan (fft-plan (%plan-fft dimensions sign inptr outptr)
+      (let ((plan (fft-plan (%plan-fft ctx dimensions sign inptr outptr)
                             dimensions input output)))
         (unwind-protect
              (funcall f plan)
-          (%destroy-fft-plan plan))))))
+          (%destroy-fft-plan ctx plan))))))
 
-(defmacro with-fft-plan ((plan dimensions sign) &body body)
+(defmacro with-fft-plan ((plan dimensions sign &key (ctx '#'funcall)) &body body)
   "Create an FFT plan and make sure it is destroyed when control
 leaves @c(body)."
   `(%with-fft-plan
-    ,dimensions ,sign
+    ,dimensions ,sign ,ctx
     (lambda (,plan)
       ,@body)))
 
@@ -102,27 +106,31 @@ created plan."
   (out   (:pointer :float))
   (flags :uint))
 
-(sera:-> %plan-rfft (list t t)
+(sera:-> %plan-rfft (function list t t)
          (values t &optional))
-(defun %plan-rfft (dimensions inptr outptr)
+(defun %plan-rfft (ctx dimensions inptr outptr)
   (declare (optimize (speed 3)))
   (let ((rank (length dimensions)))
     (with-foreign-object (dimptr :int rank)
       (core:fill-dim-array dimptr rank dimensions)
-      (let ((plan (%%plan-rfft rank dimptr inptr outptr core:+fftw-estimate+)))
+      (let ((plan (funcall
+                   ctx (lambda ()
+                         (%%plan-rfft rank dimptr inptr outptr core:+fftw-estimate+)))))
         (when (null-pointer-p plan)
           (error 'core:fftw-error :message "Cannot create RFFT plan"))
         plan))))
 
-(sera:-> %destroy-rfft-plan (rfft-plan)
+(sera:-> %destroy-rfft-plan (function rfft-plan)
          (values &optional))
-(defun %destroy-rfft-plan (plan)
+(defun %destroy-rfft-plan (ctx plan)
   (declare (optimize (speed 3)))
-  (%%destroy-plan
-   (rfft-plan-obj plan))
+  (funcall
+   ctx (lambda ()
+         (%%destroy-plan
+          (rfft-plan-obj plan))))
   (values))
 
-(defun %with-rfft-plan (input-dimensions f)
+(defun %with-rfft-plan (input-dimensions ctx f)
   (declare (optimize (speed 3)))
   (let* ((output-dimensions (core:rfft-dimensions input-dimensions))
          (input-size  (reduce #'* input-dimensions))
@@ -132,17 +140,17 @@ created plan."
     (declare (type integer input-size output-size))
     (core:with-pointers-to-vector-data ((inptr input)
                                         (outptr output))
-      (let ((plan (rfft-plan (%plan-rfft input-dimensions inptr outptr)
+      (let ((plan (rfft-plan (%plan-rfft ctx input-dimensions inptr outptr)
                              input-dimensions output-dimensions input output)))
         (unwind-protect
              (funcall f plan)
-          (%destroy-rfft-plan plan))))))
+          (%destroy-rfft-plan ctx plan))))))
 
-(defmacro with-rfft-plan ((plan dimensions) &body body)
+(defmacro with-rfft-plan ((plan dimensions &key (ctx '#'funcall)) &body body)
   "Create an RFFT (real-valued input forward FFT) plan and make sure
 it is destroyed when control leaves @c(body)."
   `(%with-rfft-plan
-    ,dimensions
+    ,dimensions ,ctx
     (lambda (,plan)
       ,@body)))
 
@@ -177,27 +185,31 @@ version of RFFT without previously created plan."
   (out   (:pointer :float))
   (flags :uint))
 
-(sera:-> %plan-irfft (list t t)
+(sera:-> %plan-irfft (function list t t)
          (values t &optional))
-(defun %plan-irfft (dimensions inptr outptr)
+(defun %plan-irfft (ctx dimensions inptr outptr)
   (declare (optimize (speed 3)))
   (let ((rank (length dimensions)))
     (with-foreign-object (dimptr :int rank)
       (core:fill-dim-array dimptr rank dimensions)
-      (let ((plan (%%plan-irfft rank dimptr inptr outptr core:+fftw-estimate+)))
+      (let ((plan (funcall
+                   ctx (lambda ()
+                         (%%plan-irfft rank dimptr inptr outptr core:+fftw-estimate+)))))
         (when (null-pointer-p plan)
           (error 'core:fftw-error :message "Cannot create IRFFT plan"))
         plan))))
 
-(sera:-> %destroy-irfft-plan (irfft-plan)
+(sera:-> %destroy-irfft-plan (function irfft-plan)
          (values &optional))
-(defun %destroy-irfft-plan (plan)
+(defun %destroy-irfft-plan (ctx plan)
   (declare (optimize (speed 3)))
-  (%%destroy-plan
-   (irfft-plan-obj plan))
+  (funcall
+   ctx (lambda ()
+         (%%destroy-plan
+          (irfft-plan-obj plan))))
   (values))
 
-(defun %with-irfft-plan (real-dimensions f)
+(defun %with-irfft-plan (real-dimensions ctx f)
   (declare (optimize (speed 3)))
   (let* ((complex-dimensions (core:rfft-dimensions real-dimensions))
          (real-size    (reduce #'* real-dimensions))
@@ -207,17 +219,17 @@ version of RFFT without previously created plan."
     (declare (type integer real-size complex-size))
     (core:with-pointers-to-vector-data ((inptr input)
                                         (outptr output))
-      (let ((plan (irfft-plan (%plan-irfft real-dimensions inptr outptr)
+      (let ((plan (irfft-plan (%plan-irfft ctx real-dimensions inptr outptr)
                               real-dimensions complex-dimensions input output)))
         (unwind-protect
              (funcall f plan)
-          (%destroy-irfft-plan plan))))))
+          (%destroy-irfft-plan ctx plan))))))
 
-(defmacro with-irfft-plan ((plan dimensions) &body body)
+(defmacro with-irfft-plan ((plan dimensions &key (ctx '#'funcall)) &body body)
   "Create an IRFFT (real-valued input inverse FFT) plan and make sure
 it is destroyed when control leaves @c(body)."
   `(%with-irfft-plan
-    ,dimensions
+    ,dimensions ,ctx
     (lambda (,plan)
       ,@body)))
 
@@ -255,29 +267,34 @@ version of IRFFT without previously created plan."
   (kind  (:pointer :int))
   (flags :uint))
 
-(sera:-> %plan-r2r (list list t t)
+(sera:-> %plan-r2r (function list list t t)
          (values t &optional))
-(defun %plan-r2r (dimensions codes inptr outptr)
+(defun %plan-r2r (ctx dimensions codes inptr outptr)
   (declare (optimize (speed 3)))
   (let ((rank (length dimensions)))
     (with-foreign-objects ((dimptr  :int rank)
                            (kindptr :int rank))
       (core:fill-dim-array dimptr  rank dimensions)
       (core:fill-dim-array kindptr rank codes)
-      (let ((plan (%%plan-r2r rank dimptr inptr outptr kindptr core:+fftw-estimate+)))
+      (let ((plan (funcall
+                   ctx (lambda ()
+                         (%%plan-r2r rank dimptr inptr outptr kindptr
+                                     core:+fftw-estimate+)))))
         (when (null-pointer-p plan)
           (error 'core:fftw-error :message "Cannot create R2R plan"))
         plan))))
 
-(sera:-> %destroy-r2r-plan (r2r-plan)
+(sera:-> %destroy-r2r-plan (function r2r-plan)
          (values &optional))
-(defun %destroy-r2r-plan (plan)
+(defun %destroy-r2r-plan (ctx plan)
   (declare (optimize (speed 3)))
-  (%%destroy-plan
-   (r2r-plan-obj plan))
+  (funcall
+   ctx (lambda ()
+         (%%destroy-plan
+          (r2r-plan-obj plan))))
   (values))
 
-(defun %with-r2r-plan (dimensions type f)
+(defun %with-r2r-plan (dimensions type ctx f)
   (declare (optimize (speed 3)))
   (let* ((size   (reduce #'* dimensions))
          (input  (make-array size :element-type 'double-float))
@@ -286,18 +303,18 @@ version of IRFFT without previously created plan."
     (declare (type integer size))
     (core:with-pointers-to-vector-data ((inptr input)
                                         (outptr output))
-      (let ((plan (r2r-plan (%plan-r2r dimensions codes inptr outptr)
+      (let ((plan (r2r-plan (%plan-r2r ctx dimensions codes inptr outptr)
                             dimensions input output)))
         (unwind-protect
              (funcall f plan)
-          (%destroy-r2r-plan plan))))))
+          (%destroy-r2r-plan ctx plan))))))
 
-(defmacro with-r2r-plan ((plan type dimensions) &body body)
+(defmacro with-r2r-plan ((plan type dimensions &key (ctx '#'funcall)) &body body)
   "Create an R2R plan (which includes type I-IV sine and cosine
 transforms) and make sure it is destroyed when control leaves
 @c(body)."
   `(%with-r2r-plan
-    ,dimensions ,type
+    ,dimensions ,type ,ctx
     (lambda (,plan)
       (declare (type r2r-plan ,plan))
       ,@body)))

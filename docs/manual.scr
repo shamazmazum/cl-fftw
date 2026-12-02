@@ -56,10 +56,22 @@
 @end(section)
 @begin(section)
     @title(Caveats)
-    As FFTW is not a thread-safe library, so cl-fftw isn't. The only scenario
-    where parallel execution is possible is to allocate plans in the main thread
-    (or using a lock) and to call @c(fft), @c(rfft), @c(rfft) or @c(r2r) each
-    thread having its own plan.
+    cl-fftw is not thread-safe, as FFTW itself. Namely, you cannot create or
+    destroy plans in parallel.
+
+    If you still want plan management to be thread safe, you can use @c(ctx)
+    trampoline when creating a plan like this:
+@begin[lang=lisp](code)
+(with-fft-plan (plan dimensions -1
+                :ctx (lambda (f)
+                       (bt:with-lock-held (*plan-lock*)
+                         (funcall f))))
+  (print plan))
+@end(code)
+
+  Functions @c(fft), @c(rfft), @c(irfft) and @c(r2r) can be used in parallel as
+  long as each thread uses its own plan. Functions which begin with @c(%) are
+  not thread-safe.
 @end(section)
 @end(section)
 
