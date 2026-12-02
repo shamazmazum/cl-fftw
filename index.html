@@ -5,7 +5,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>
-  Overview &ndash; cl-fftw
+  Introduction &ndash; cl-fftw
 </title>
     <link rel="stylesheet" href="static/style.css"/>
     
@@ -44,13 +44,14 @@
   </head>
   <body>
     
-  <h1 class="doc-title">cl-fftw » Overview</h1>
+  <h1 class="doc-title">cl-fftw » Introduction</h1>
   <article id="article" data-section="index">
     <aside>
-      <ol class="toc"><li><a href="index.html" data-node="index">Overview</a></li><li><a href="api.html" data-node="api">API</a></li></ol>
+      <ol class="toc"><li><a href="index.html" data-node="index">Introduction</a><ol><li><a href="index.html#overview" data-node="overview">Overview</a></li><li><a href="index.html#caveats" data-node="caveats">Caveats</a></li></ol></li><li><a href="api.html" data-node="api">API</a></li></ol>
     </aside>
     <main class="codex-section">
-      <p>
+      
+<h1 id="overview">Overview</h1><p>
     <b>cl-fftw</b> is a wrapper around FFTW library (in double and single
     precision). There are two types of functions: for use with plans and
     &quot;convenient&quot; ones which are prefixed with <code>%</code> and do not require manual
@@ -84,6 +85,20 @@
  #a(5 single-float . (1.0 2.0 3.0 4.0 5.0))) ; =&gt; #(3.0 4.0 5.0 1.0 2.0)
 </code></pre><p>
 </p>
+<h1 id="caveats">Caveats</h1><p>
+    cl-fftw is not thread-safe, as FFTW itself. Namely, you cannot create or
+    destroy plans in parallel.</p><p>    If you still want plan management to be thread safe, you can use <code>ctx</code>
+    trampoline when creating a plan like this:
+</p><pre><code class="lisp">(with-fft-plan (plan dimensions -1
+                :ctx (lambda (f)
+                       (bt:with-lock-held (*plan-lock*)
+                         (funcall f))))
+  (print plan))
+</code></pre><p>  Functions <code>fft</code>, <code>rfft</code>, <code>irfft</code> and <code>r2r</code> can be used in parallel as
+  long as each thread uses its own plan. Functions which begin with <code>%</code> are
+  not thread-safe.
+</p>
+
     </main>
   </article>
   <footer>

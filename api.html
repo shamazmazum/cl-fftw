@@ -47,7 +47,7 @@
   <h1 class="doc-title">cl-fftw » API</h1>
   <article id="article" data-section="api">
     <aside>
-      <ol class="toc"><li><a href="index.html" data-node="index">Overview</a></li><li><a href="api.html" data-node="api">API</a></li></ol>
+      <ol class="toc"><li><a href="index.html" data-node="index">Introduction</a><ol><li><a href="index.html#overview" data-node="overview">Overview</a></li><li><a href="index.html#caveats" data-node="caveats">Caveats</a></li></ol></li><li><a href="api.html" data-node="api">API</a></li></ol>
     </aside>
     <main class="codex-section">
       <p>
@@ -67,13 +67,13 @@ coefficient.</div></div>
     </p><p>    Management of plans. Here and below you can choose <code>cl-fftw/double</code> and/or
     <code>cl-fftw/single</code> package:
     
-      <div class="codex-doc-node codex-operator codex-macro"><code class="codex-name">with-fft-plan</code><code class="codex-lambda-list">((plan dimensions sign) &amp;body body)</code><div class="codex-docstring">Create an FFT plan and make sure it is destroyed when control
+      <div class="codex-doc-node codex-operator codex-macro"><code class="codex-name">with-fft-plan</code><code class="codex-lambda-list">((plan dimensions sign &amp;key (ctx (quote (function funcall)))) &amp;body body)</code><div class="codex-docstring">Create an FFT plan and make sure it is destroyed when control
 leaves <code>body</code>.</div></div>
-      <div class="codex-doc-node codex-operator codex-macro"><code class="codex-name">with-rfft-plan</code><code class="codex-lambda-list">((plan dimensions) &amp;body body)</code><div class="codex-docstring">Create an RFFT (real-valued input forward FFT) plan and make sure
+      <div class="codex-doc-node codex-operator codex-macro"><code class="codex-name">with-rfft-plan</code><code class="codex-lambda-list">((plan dimensions &amp;key (ctx (quote (function funcall)))) &amp;body body)</code><div class="codex-docstring">Create an RFFT (real-valued input forward FFT) plan and make sure
 it is destroyed when control leaves <code>body</code>.</div></div>
-      <div class="codex-doc-node codex-operator codex-macro"><code class="codex-name">with-irfft-plan</code><code class="codex-lambda-list">((plan dimensions) &amp;body body)</code><div class="codex-docstring">Create an IRFFT (real-valued input inverse FFT) plan and make sure
+      <div class="codex-doc-node codex-operator codex-macro"><code class="codex-name">with-irfft-plan</code><code class="codex-lambda-list">((plan dimensions &amp;key (ctx (quote (function funcall)))) &amp;body body)</code><div class="codex-docstring">Create an IRFFT (real-valued input inverse FFT) plan and make sure
 it is destroyed when control leaves <code>body</code>.</div></div>
-      <div class="codex-doc-node codex-operator codex-macro"><code class="codex-name">with-r2r-plan</code><code class="codex-lambda-list">((plan type dimensions) &amp;body body)</code><div class="codex-docstring">Create an R2R plan (which includes type I-IV sine and cosine
+      <div class="codex-doc-node codex-operator codex-macro"><code class="codex-name">with-r2r-plan</code><code class="codex-lambda-list">((plan type dimensions &amp;key (ctx (quote (function funcall)))) &amp;body body)</code><div class="codex-docstring">Create an R2R plan (which includes type I-IV sine and cosine
 transforms) and make sure it is destroyed when control leaves
 <code>body</code>.</div></div>
    </p><p>   Basic FFT functions:
