@@ -1,5 +1,11 @@
 # Changelog
 
+## Version 0.4.1
+
+* Improvement: Address thread safety: write a manual section about this and add
+  `:ctx` argument to `with-foo-plan` macros which allows to guard plan creation
+  with a lock.
+
 ## Version 0.4
 
 * Improvement: Add R2R (sine and cosine type I-IV) transforms.
