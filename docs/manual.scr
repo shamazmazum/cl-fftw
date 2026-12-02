@@ -1,4 +1,6 @@
 @begin[ref=index](section)
+@title(Introduction)
+@begin(section)
     @title(Overview)
     @b(cl-fftw) is a wrapper around FFTW library (in double and single
     precision). There are two types of functions: for use with plans and
@@ -51,6 +53,14 @@
  #a(5 single-float . (0.0 0.0 0.0 1.0 0.0))
  #a(5 single-float . (1.0 2.0 3.0 4.0 5.0))) ; => #(3.0 4.0 5.0 1.0 2.0)
 @end(code)
+@end(section)
+@begin(section)
+    @title(Caveats)
+    As FFTW is not a thread-safe library, so cl-fftw isn't. The only scenario
+    where parallel execution is possible is to allocate plans in the main thread
+    (or using a lock) and to call @c(fft), @c(rfft), @c(rfft) or @c(r2r) each
+    thread having its own plan.
+@end(section)
 @end(section)
 
 @begin(section)
